@@ -1,0 +1,62 @@
+import sys
+import math
+from algs4.edge import Edge
+from algs4.edge_weighted_graph import EdgeWeightedGraph
+from algs4.prim_mst import PrimMST
+
+
+def solve() -> None:
+    data = sys.stdin.read().split()
+    if not data:
+        return
+
+    idx = 0
+    num_cases = int(data[idx])
+    idx += 1
+
+    results = []
+
+    for _ in range(num_cases):
+        S = int(data[idx])
+        P = int(data[idx + 1])
+        idx += 2
+
+        coords = []
+        for _ in range(P):
+            x = int(data[idx])
+            y = int(data[idx + 1])
+            idx += 2
+            coords.append((x, y))
+
+        # Caso-limite: se houver canais de satélite suficientes para todos os postos (ou <= 1 posto)
+        if S >= P or P <= 1:
+            results.append("0.00")
+            continue
+
+        # 1. Constrói o grafo ponderado completo K_P com distâncias euclidianas
+        G = EdgeWeightedGraph(P)
+        for i in range(P):
+            xi, yi = coords[i]
+            for j in range(i + 1, P):
+                xj, yj = coords[j]
+                dist = math.hypot(xi - xj, yi - yj)
+                G.add_edge(Edge(i, j, dist))
+
+        # 2. Executa o PrimMST de referência (algs4-py)
+        mst = PrimMST(G)
+
+        # 3. Extrai os pesos das P - 1 arestas da MST e ordena em ordem crescente
+        # (no Prim, as arestas não são descobertas necessariamente em ordem crescente)
+        weights = sorted(e.weight for e in mst.edges())
+
+        # 4. Os S canais de satélite substituem as S - 1 maiores arestas da MST.
+        # A maior aresta restante está no índice (P - 1) - (S - 1) - 1 = P - S - 1.
+        min_d = weights[P - S - 1]
+        results.append(f"{min_d:.2f}")
+
+    sys.stdout.write("\n".join(results) + "\n")
+
+
+if __name__ == "__main__":
+    solve()
+# teste Get-Content -Raw .\dados\casos-de-teste.txt | & 'C:\Users\maril\AppData\Local\Programs\Python\Python314\python.exe' .\src\main.py
